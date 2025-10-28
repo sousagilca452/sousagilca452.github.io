@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Missão Corpo Humano – Quiz</title>
+    <style>
+      :root {
+        --bg1: #cde7ff;
+        --bg2: #f3f9ff;
+        --ink: #0e2e4f;
+        --muted: #5c7a99;
+        --card: #ffffff;
+        --accent: #0c63ff;
+        --ok: #27c06b;
+        --err: #ff5c5c;
+        --ring: #dbe9ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu,
+          Arial, sans-serif;
+        color: var(--ink);
+        background: radial-gradient(
+            1200px 800px at 10% -10%,
+            #e8f3ff 0%,
+            #f7fbff 40%,
+            #ffffff 100%
+          ),
+          linear-gradient(180deg, var(--bg1), var(--bg2) 40%, #ffffff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+      .app {
+        width: min(900px, 100%);
+      }
+      .card {
+        background: var(--card);
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(12, 99, 255, 0.1);
+        padding: 22px;
+        overflow: hidden;
+        border: 1px solid #eef4ff;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+      .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: conic-gradient(
+          from 0deg,
+          #0c63ff,
+          #47d0ff,
+          #47ffc6,
+          #0c63ff
+        );
+        position: relative;
+        box-shadow: 0 6px 18px rgba(12, 99, 255, 0.2);
+      }
+      .logo::after {
+        content: "🧠";
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+      }
+      .title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1.1;
+      }
+      .subtitle {
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .divider {
+        height: 1px;
+        background: #eef4ff;
+        margin: 12px 0 18px;
+      }
+      .progress-wrap {
+        background: #eef4ff;
+        border-radius: 999px;
+        height: 10px;
+        overflow: hidden;
+      }
+      .progress {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #0c63ff, #47d0ff, #47ffc6);
+      }
+      .row {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .pill {
+        background: #eef6ff;
+        color: #1b4d86;
+        border: 1px solid var(--ring);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 0.95rem;
+      }
+      .btn {
+        appearance: none;
+        border: none;
+        border-radius: 14px;
+        padding: 12px 16px;
+        cursor: pointer;
+        font-weight: 700;
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(12, 99, 255, 0.22);
+        transition: transform 0.05s ease, filter 0.2s ease, opacity 0.2s ease;
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .btn:hover {
+        filter: brightness(1.02);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .ghost {
+        background: #f3f7ff;
+        color: var(--ink);
+        border: 1px solid var(--ring);
+        box-shadow: none;
+        font-weight: 600;
+      }
+      .ghost:hover {
+        filter: none;
+        background: #eef4ff;
+      }
+      .q {
+        font-size: 1.25rem;
+        line-height: 1.35;
+        margin: 10px 0 12px;
+      }
+      .options {
+        display: grid;
+        gap: 12px;
+        margin: 8px 0 6px;
+      }
+      .opt {
+        text-align: left;
+        border: 1.5px solid #e6efff;
+        background: #f8fbff;
+        color: var(--ink);
+        padding: 14px 16px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: transform 0.05s ease, background 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .opt:hover {
+        background: #f1f7ff;
+        transform: translateY(-1px);
+      }
+      .opt.correct {
+        background: #eafff3;
+        border-color: #b9f2d2;
+      }
+      .opt.wrong {
+        background: #ffefef;
+        border-color: #ffc9c9;
+      }
+      .feedback {
+        min-height: 26px;
+        margin: 8px 2px;
+        font-weight: 700;
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .err {
+        color: var(--err);
+      }
+      .curio {
+        margin-top: 8px;
+        padding: 10px 12px;
+        background: #f7fbff;
+        border-left: 4px solid #47d0ff;
+        border-radius: 10px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+      }
+      .footer {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        text-align: center;
+      }
+      .center {
+        text-align: center;
+      }
+      .lead {
+        font-size: 1.05rem;
+        color: var(--muted);
+      }
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      .input {
+        width: 100%;
+        font-size: 1rem;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1.5px solid #d9e6ff;
+        background: #fbfdff;
+        outline: none;
+        color: var(--ink);
+      }
+      .input:focus {
+        border-color: #0c63ff33;
+        box-shadow: 0 0 0 4px #0c63ff1f;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      @media (min-width: 840px) {
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .panel {
+        border: 1px solid #eef4ff;
+        background: #fbfdff;
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .list {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border: 1px solid #eef4ff;
+        border-radius: 12px;
+        background: #fff;
+      }
+      .rank-me {
+        outline: 2px solid #0c63ff33;
+        background: #f3f8ff;
+      }
+      .small {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="card" id="screen"></div>
+      <div class="footer">
+        Missão Corpo Humano • BNCC: EF03CI02, EF05CI03, EF15LP02 • Funciona
+        offline • Ranking local
+      </div>
+    </div>
+
+    <script>
+      /* =========================
+   Banco de 30 perguntas
+   ========================= */
+      const POOL = [
+        // Circulatório (1-3)
+        {
+          fase: "Sistema Circulatório",
+          pergunta: "Qual órgão é responsável por bombear o sangue?",
+          opcoes: ["Pulmão", "Coração", "Estômago"],
+          correta: 1,
+          ok: "Excelente! O coração bombeia o sangue para todo o corpo.",
+          curio: "O coração bate cerca de 100 mil vezes por dia.",
+        },
+        {
+          fase: "Sistema Circulatório",
+          pergunta: "O sangue leva oxigênio e também:",
+          opcoes: ["Água", "Nutrientes", "Ar quente"],
+          correta: 1,
+          ok: "Correto! O sangue transporta nutrientes e oxigênio.",
+          curio: "Glóbulos vermelhos carregam oxigênio por todo o corpo.",
+        },
+        {
+          fase: "Sistema Circulatório",
+          pergunta: "As veias levam o sangue:",
+          opcoes: [
+            "Do coração para o corpo",
+            "De volta ao coração",
+            "Para os pulmões",
+          ],
+          correta: 1,
+          ok: "Certo! As veias retornam o sangue ao coração.",
+          curio: "O sangue venoso é mais escuro por ter menos oxigênio.",
+        },
+        // Respiratório (4-6)
+        {
+          fase: "Sistema Respiratório",
+          pergunta: "Onde o oxigênio entra no corpo?",
+          opcoes: ["Nariz e boca", "Estômago", "Ouvidos"],
+          correta: 0,
+          ok: "Perfeito! O ar entra pelo nariz e pela boca.",
+          curio: "O nariz aquece e filtra o ar antes dos pulmões.",
+        },
+        {
+          fase: "Sistema Respiratório",
+          pergunta: "Os pulmões servem para:",
+          opcoes: ["Bombear sangue", "Trocar gases", "Digestionar comida"],
+          correta: 1,
+          ok: "Muito bem! Eles fazem a troca de oxigênio e gás carbônico.",
+          curio: "O pulmão esquerdo é menor por causa do coração.",
+        },
+        {
+          fase: "Sistema Respiratório",
+          pergunta: "Quando soltamos o ar, eliminamos:",
+          opcoes: ["Gás carbônico", "Oxigênio", "Nitrogênio"],
+          correta: 0,
+          ok: "Correto! Soltamos gás carbônico na expiração.",
+          curio:
+            "A respiração é controlada automaticamente pelo tronco encefálico.",
+        },
+        // Digestório (7-9)
+        {
+          fase: "Sistema Digestório",
+          pergunta: "Onde a digestão começa?",
+          opcoes: ["Na boca", "No estômago", "Nos pulmões"],
+          correta: 0,
+          ok: "Sim! Começa na boca, com a mastigação e a saliva.",
+          curio: "A saliva tem enzimas que quebram amidos.",
+        },
+        {
+          fase: "Sistema Digestório",
+          pergunta: "O intestino delgado absorve:",
+          opcoes: ["Oxigênio", "Nutrientes", "Sangue"],
+          correta: 1,
+          ok: "Exato! Ele absorve nutrientes dos alimentos.",
+          curio: "O intestino delgado tem cerca de 6 metros!",
+        },
+        {
+          fase: "Sistema Digestório",
+          pergunta: "O fígado ajuda na digestão produzindo:",
+          opcoes: ["Bile", "Suco gástrico", "Insulina"],
+          correta: 0,
+          ok: "Correto! A bile ajuda a quebrar gorduras.",
+          curio: "A bile é armazenada na vesícula biliar.",
+        },
+        // Esquelético (10-12)
+        {
+          fase: "Sistema Esquelético",
+          pergunta: "Quantos ossos um adulto tem?",
+          opcoes: ["206", "180", "250"],
+          correta: 0,
+          ok: "Isso mesmo! São 206 ossos.",
+          curio: "Ao nascer temos >270, depois alguns se fundem.",
+        },
+        {
+          fase: "Sistema Esquelético",
+          pergunta: "Os ossos servem para:",
+          opcoes: [
+            "Proteger órgãos e sustentar",
+            "Fazer digestão",
+            "Filtrar sangue",
+          ],
+          correta: 0,
+          ok: "Certo! Protegem e sustentam o corpo.",
+          curio: "O crânio protege o cérebro.",
+        },
+        {
+          fase: "Sistema Esquelético",
+          pergunta: "O maior osso do corpo é o:",
+          opcoes: ["Fêmur", "Úmero", "Tíbia"],
+          correta: 0,
+          ok: "Perfeito! O fêmur é o maior osso.",
+          curio: "Liga o quadril ao joelho.",
+        },
+        // Muscular (13-15)
+        {
+          fase: "Sistema Muscular",
+          pergunta: "Os músculos servem para:",
+          opcoes: ["Mover o corpo", "Filtrar sangue", "Produzir ossos"],
+          correta: 0,
+          ok: "Certo! Eles permitem movimento.",
+          curio: "Temos mais de 600 músculos.",
+        },
+        {
+          fase: "Sistema Muscular",
+          pergunta: "O coração é um:",
+          opcoes: ["Músculo", "Osso", "Pulmão"],
+          correta: 0,
+          ok: "Correto! É um músculo involuntário.",
+          curio: "Trabalha 24h por dia.",
+        },
+        {
+          fase: "Sistema Muscular",
+          pergunta: "O que ajuda os músculos a crescer?",
+          opcoes: ["Dormir e se alimentar bem", "Ficar parado", "Comer doces"],
+          correta: 0,
+          ok: "Boa! Alimentação e descanso ajudam na recuperação.",
+          curio: "Proteínas são essenciais ao músculo.",
+        },
+        // Nervoso (16-18)
+        {
+          fase: "Sistema Nervoso",
+          pergunta: "Órgão principal do sistema nervoso:",
+          opcoes: ["Cérebro", "Pulmão", "Estômago"],
+          correta: 0,
+          ok: "Acertou! É o cérebro.",
+          curio: "Coordena movimentos e sentidos.",
+        },
+        {
+          fase: "Sistema Nervoso",
+          pergunta: "Os nervos servem para:",
+          opcoes: ["Levar mensagens", "Fazer digestão", "Gerar sangue"],
+          correta: 0,
+          ok: "Exato! Transmitem impulsos elétricos.",
+          curio: "São muito rápidos, milissegundos.",
+        },
+        {
+          fase: "Sistema Nervoso",
+          pergunta: "O equilíbrio é controlado pelo:",
+          opcoes: ["Ouvido interno", "Coração", "Pulmão"],
+          correta: 0,
+          ok: "Perfeito! O ouvido interno ajuda no equilíbrio.",
+          curio: "Estruturas chamadas labirintos fazem esse trabalho.",
+        },
+        // Sentidos (19-21)
+        {
+          fase: "Sentidos",
+          pergunta: "Quantos sentidos principais temos?",
+          opcoes: ["Cinco", "Seis", "Quatro"],
+          correta: 0,
+          ok: "Certo! Cinco sentidos.",
+          curio: "Visão, audição, olfato, paladar e tato.",
+        },
+        {
+          fase: "Sentidos",
+          pergunta: "O olfato está ligado ao:",
+          opcoes: ["Nariz", "Língua", "Ouvido"],
+          correta: 0,
+          ok: "Correto! O nariz percebe cheiros.",
+          curio: "Olfato e paladar trabalham juntos.",
+        },
+        {
+          fase: "Sentidos",
+          pergunta: "O tato é percebido pela:",
+          opcoes: ["Pele", "Olhos", "Ouvidos"],
+          correta: 0,
+          ok: "Isso mesmo! A pele é o maior órgão.",
+          curio: "Protege e ajuda a sentir calor e frio.",
+        },
+        // Urinário (22-24)
+        {
+          fase: "Sistema Urinário",
+          pergunta: "Os rins filtram o:",
+          opcoes: ["Sangue", "Ar", "Luz"],
+          correta: 0,
+          ok: "Certo! Os rins filtram o sangue.",
+          curio: "Removem impurezas que viram urina.",
+        },
+        {
+          fase: "Sistema Urinário",
+          pergunta: "A urina é armazenada na:",
+          opcoes: ["Bexiga", "Pulmão", "Coração"],
+          correta: 0,
+          ok: "Correto! Fica na bexiga.",
+          curio: "Cabe cerca de 400 ml.",
+        },
+        {
+          fase: "Sistema Urinário",
+          pergunta: "Urina muito escura pode indicar:",
+          opcoes: ["Desidratação", "Febre", "Resfriado"],
+          correta: 0,
+          ok: "Exato! Beba água para hidratar.",
+          curio: "Hidratação mantém rins saudáveis.",
+        },
+        // Reprodutor (25-27)
+        {
+          fase: "Sistema Reprodutor",
+          pergunta: "Função do sistema reprodutor:",
+          opcoes: [
+            "Gerar descendentes",
+            "Controlar temperatura",
+            "Filtrar sangue",
+          ],
+          correta: 0,
+          ok: "Isso mesmo! Garante a reprodução da espécie.",
+          curio: "Órgãos reprodutivos são especializados.",
+        },
+        {
+          fase: "Sistema Reprodutor",
+          pergunta: "A puberdade marca:",
+          opcoes: [
+            "Início da maturidade sexual",
+            "Fim da infância",
+            "Início da velhice",
+          ],
+          correta: 0,
+          ok: "Correto! É a fase de mudanças corporais.",
+          curio: "Geralmente entre 10 e 14 anos.",
+        },
+        {
+          fase: "Sistema Reprodutor",
+          pergunta: "Hormônios são:",
+          opcoes: ["Mensageiros químicos", "Vitaminas", "Células do sangue"],
+          correta: 0,
+          ok: "Exato! Regulam funções do corpo.",
+          curio: "Influenciam crescimento, humor e sono.",
+        },
+        // Endócrino (28-30)
+        {
+          fase: "Sistema Endócrino",
+          pergunta: "A tireoide controla o:",
+          opcoes: ["Metabolismo", "Batimento cardíaco", "Respiração"],
+          correta: 0,
+          ok: "Perfeito! Regula o metabolismo.",
+          curio: "Fica no pescoço, abaixo da laringe.",
+        },
+        {
+          fase: "Sistema Endócrino",
+          pergunta: "A insulina é produzida pelo:",
+          opcoes: ["Pâncreas", "Fígado", "Rins"],
+          correta: 0,
+          ok: "Correto! O pâncreas produz insulina.",
+          curio: "Ajuda a controlar o açúcar no sangue.",
+        },
+        {
+          fase: "Sistema Endócrino",
+          pergunta: "Hormônios são liberados no:",
+          opcoes: ["Sangue", "Estômago", "Pulmão"],
+          correta: 0,
+          ok: "Certo! Vão pelo sangue.",
+          curio: "Cada glândula secreta hormônios específicos.",
+        },
+      ];
+
+      /* =========================
+   Estado e utilitários
+   ========================= */
+      const pick10 = () =>
+        POOL.slice()
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 10);
+      let QUESTIONS = pick10();
+      let idx = -1; // começa na tela inicial
+      let score = 0;
+      let player = { name: "", startedAt: 0 };
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const screen = $("#screen");
+
+      /* =========================
+   Leaderboard (localStorage)
+   ========================= */
+      const KEY = "mc_corpohumano_leaderboard_v1";
+      function loadBoard() {
+        try {
+          return JSON.parse(localStorage.getItem(KEY) || "[]");
+        } catch {
+          return [];
+        }
+      }
+      function saveBoard(rows) {
+        localStorage.setItem(KEY, JSON.stringify(rows));
+      }
+      function addScore(name, pts) {
+        const rows = loadBoard();
+        const when = new Date().toISOString();
+        rows.push({ name: name || "Sem nome", score: pts, when });
+        rows.sort(
+          (a, b) => b.score - a.score || new Date(b.when) - new Date(a.when)
+        );
+        saveBoard(rows.slice(0, 10)); // top 10
+      }
+      function fmtDate(iso) {
+        const d = new Date(iso);
+        return d.toLocaleDateString("pt-BR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+        });
+      }
+
+      /* =========================
+   Telas
+   ========================= */
+      function viewStart() {
+        screen.innerHTML = `
+    <div class="header">
+      <div class="logo"></div>
+      <div>
+        <div class="title">Missão Corpo Humano</div>
+        <div class="subtitle">Aventura por dentro de você • Quiz de 10 perguntas (sorteadas de 30)</div>
+      </div>
+    </div>
+    <div class="divider"></div>
+
+    <div class="grid">
+      <div class="panel stack">
+        <div class="field">
+          <label for="name"><b>Seu nome</b></label>
+          <input id="name" class="input" placeholder="Ex.: Vitor, João, Ivo..." maxlength="32" />
+          <div class="small">O nome aparece no ranking deste dispositivo.</div>
+        </div>
+        <div class="row">
+          <span class="pill">BNCC: EF03CI02, EF05CI03, EF15LP02</span>
+          <span class="pill">Duração: ~5–8 min</span>
+          <span class="pill">Cada acerto: +10 pontos</span>
+        </div>
+        <div class="row" style="justify-content:flex-end;">
+          <button class="btn ghost" id="shuffle">Sortear novas perguntas</button>
+          <button class="btn" id="start" disabled>▶️ Começar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="title" style="font-size:1.1rem;">🏆 Ranking (este dispositivo)</div>
+        <ul class="list" id="board"></ul>
+        <div class="row" style="justify-content:flex-end; margin-top:8px;">
+          <button class="btn ghost" id="resetBoard">Limpar ranking</button>
+        </div>
+      </div>
+    </div>
+  `;
+        // Preenche ranking
+        renderBoard();
+        // Eventos
+        const nameEl = $("#name");
+        nameEl.addEventListener("input", () => {
+          $("#start").disabled = nameEl.value.trim().length < 2;
+        });
+        $("#start").onclick = () => {
+          player.name = nameEl.value.trim();
+          player.startedAt = Date.now();
+          score = 0;
+          idx = 0;
+          renderQuestion();
+        };
+        $("#shuffle").onclick = () => {
+          QUESTIONS = pick10();
+          pulse($("#shuffle"));
+        };
+        $("#resetBoard").onclick = () => {
+          if (confirm("Limpar o ranking local?")) {
+            saveBoard([]);
+            renderBoard();
+          }
+        };
+      }
+
+      function renderBoard() {
+        const ul = $("#board");
+        const rows = loadBoard();
+        if (!rows.length) {
+          ul.innerHTML = `<li class="item"><span class="small">Sem registros ainda. Jogue para aparecer aqui.</span><span></span></li>`;
+          return;
+        }
+        ul.innerHTML = rows
+          .map(
+            (r, i) => `
+    <li class="item ${i === 0 ? "rank-me" : ""}">
+      <span><b>${i + 1}º</b> • ${escapeHTML(r.name)}</span>
+      <span>${r.score} pts <span class="small">• ${fmtDate(
+              r.when
+            )}</span></span>
+    </li>
+  `
+          )
+          .join("");
+      }
+
+      function renderQuestion() {
+        const q = QUESTIONS[idx];
+        const pct = Math.round((idx / QUESTIONS.length) * 100);
+
+        screen.innerHTML = `
+    <div class="header">
+      <div class="logo"></div>
+      <div>
+        <div class="title">Missão Corpo Humano</div>
+        <div class="subtitle">Fase ${idx + 1} de ${QUESTIONS.length} • ${
+          q.fase
+        }</div>
+      </div>
+      <div style="margin-left:auto" class="pill">Jogador: <b>${escapeHTML(
+        player.name
+      )}</b></div>
+    </div>
+
+    <div class="progress-wrap"><div class="progress" style="width:${pct}%"></div></div>
+    <div class="q" aria-live="polite">${q.pergunta}</div>
+
+    <div class="options" role="group" aria-label="Opções de resposta">
+      ${q.opcoes
+        .map(
+          (t, idx) =>
+            `<button class="opt" data-idx="${idx}">${abc(idx)} ${t}</button>`
+        )
+        .join("")}
+    </div>
+
+    <div class="feedback" id="fb"></div>
+    <div class="curio" id="cur" hidden></div>
+
+    <div class="toolbar">
+      <span class="pill">Pontuação: <b id="pts">${score}</b></span>
+      <div style="display:flex; gap:8px">
+        <button class="btn ghost" id="quit">Sair</button>
+        <button class="btn" id="next" disabled>Próxima ➜</button>
+      </div>
+    </div>
+  `;
+
+        // eventos
+        $(".options")
+          .querySelectorAll(".opt")
+          .forEach((btn) => {
+            btn.onclick = () => {
+              if ($(".opt.correct,.opt.wrong")) return; // já respondeu
+              const pick = +btn.dataset.idx;
+              const ok = pick === q.correta;
+
+              $(".options")
+                .querySelectorAll(".opt")
+                .forEach((b) => {
+                  b.disabled = true;
+                  if (+b.dataset.idx === q.correta) b.classList.add("correct");
+                });
+
+              const fb = $("#fb");
+              const cur = $("#cur");
+              if (ok) {
+                btn.classList.add("correct");
+                score += 10;
+                $("#pts").textContent = score;
+                fb.textContent = q.ok;
+                fb.className = "feedback ok";
+                cur.textContent = "💡 " + q.curio;
+                cur.hidden = false;
+                confetti(14);
+              } else {
+                btn.classList.add("wrong");
+                fb.textContent = "❌ Resposta incorreta.";
+                fb.className = "feedback err";
+              }
+              $("#next").disabled = false;
+            };
+          });
+
+        $("#next").onclick = () => {
+          idx++;
+          if (idx >= QUESTIONS.length) viewEnd();
+          else renderQuestion();
+        };
+        $("#quit").onclick = () => {
+          if (confirm("Sair para a tela inicial? O progresso será perdido.")) {
+            idx = -1;
+            viewStart();
+          }
+        };
+      }
+
+      function viewEnd() {
+        addScore(player.name, score);
+        const myRow =
+          loadBoard().find(
+            (r) => r.name === player.name && r.score === score
+          ) || null;
+
+        screen.innerHTML = `
+    <div class="center">
+      <div class="header" style="justify-content:center">
+        <div class="logo"></div>
+        <div>
+          <div class="title">Missão Concluída!</div>
+          <div class="subtitle">Parabéns, <b>${escapeHTML(
+            player.name
+          )}</b> — você é um Guardião da Saúde!</div>
+        </div>
+      </div>
+
+      <p class="lead">Pontuação final: <b style="font-size:1.2rem">${score}</b> / ${
+          QUESTIONS.length * 10
+        } pontos</p>
+
+      <div class="grid" style="margin-top:10px">
+        <div class="panel">
+          <div class="title" style="font-size:1.05rem;">🏆 Seu destaque</div>
+          <ul class="list">
+            <li class="item rank-me">
+              <span>${escapeHTML(player.name)}</span>
+              <span>${score} pts <span class="small">• ${
+          myRow ? fmtDate(myRow.when) : "agora"
+        }</span></span>
+            </li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="title" style="font-size:1.05rem;">📋 Top 10 (este dispositivo)</div>
+          <ul class="list" id="board"></ul>
+        </div>
+      </div>
+
+      <div class="row" style="justify-content:center; margin-top:14px">
+        <button class="btn" id="again">Jogar novamente</button>
+        <button class="btn ghost" id="home">Tela inicial</button>
+      </div>
+    </div>
+  `;
+        renderBoard();
+        confetti(40);
+
+        $("#again").onclick = () => {
+          QUESTIONS = pick10();
+          score = 0;
+          idx = 0;
+          renderQuestion();
+        };
+        $("#home").onclick = () => {
+          idx = -1;
+          viewStart();
+        };
+      }
+
+      /* =========================
+   Helpers
+   ========================= */
+      function abc(i) {
+        return ["a)", "b)", "c)", "d)"][i] || "";
+      }
+      function pulse(el) {
+        el.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.05)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 300 }
+        );
+      }
+      function escapeHTML(s) {
+        return (s || "").replace(
+          /[&<>'"]/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              "'": "&#39;",
+              '"': "&quot;",
+            }[m])
+        );
+      }
+
+      /* confete simples (sem libs) */
+      function confetti(n = 20) {
+        for (let k = 0; k < n; k++) {
+          const s = document.createElement("span");
+          const size = 6 + Math.random() * 10;
+          s.style.cssText = `
+      position:fixed; left:${
+        Math.random() * 100
+      }vw; top:-20px; width:${size}px; height:${size}px;
+      background:hsl(${Math.random() * 360} 95% 60%); border-radius:${
+            Math.random() > 0.5 ? "2px" : "50%"
+          };
+      pointer-events:none; z-index:9999; opacity:.9`;
+          document.body.appendChild(s);
+          const dx = (Math.random() * 2 - 1) * 80;
+          const dur = 1400 + Math.random() * 900;
+          s.animate(
+            [
+              { transform: `translate(0,0) rotate(0deg)` },
+              {
+                transform: `translate(${dx}px, 100vh) rotate(${
+                  360 + Math.random() * 360
+                }deg)`,
+              },
+            ],
+            {
+              duration: dur,
+              easing: "cubic-bezier(.2,.7,.3,1)",
+              fill: "forwards",
+            }
+          ).onfinish = () => s.remove();
+        }
+      }
+
+      /* boot */
+      viewStart();
+    </script>
+  </body>
+</html>
